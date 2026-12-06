@@ -1,0 +1,553 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Invoice Profit Manager</title><style>
+:root{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#e9f1ff;background:#071326;color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top right,#19375b,#071326 65%)}header{padding:25px 18px;background:#10233d;border-bottom:1px solid #38516e}h1{font-size:23px;margin:0}small,.note{color:#adbfda}main{max-width:940px;margin:auto;padding:14px 14px 80px}.tabs{display:flex;position:sticky;top:0;z-index:3;background:#0a1a30;padding:8px;gap:5px;border-radius:12px}.tabs button{flex:1;padding:12px 5px}.tab{display:none}.tab.active{display:block}.card{background:linear-gradient(140deg,#172b45,#102138);border:1px solid #304866;border-radius:18px;padding:17px;margin:15px 0}h2{font-size:19px;margin:0 0 15px}h3{font-size:15px}button,.filelabel{display:inline-block;border:0;border-radius:10px;background:#2879d8;color:white;padding:12px 14px;font-size:14px;font-weight:650;cursor:pointer;text-align:center;min-height:44px}button.secondary,.filelabel.secondary{background:#304865}button.danger{background:#8b3041}button:disabled{opacity:.6}input,select,textarea{width:100%;background:#091a30;border:1px solid #36516f;border-radius:10px;padding:11px;color:#fff;font-size:16px;margin:5px 0 12px}label{font-size:13px;color:#c8d5e8;font-weight:600}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.actions>*{flex:1 1 130px}input[type=file]{display:none}input.native-photo-picker{display:block;width:100%;max-width:100%;margin:8px 0 12px;padding:8px;background:#132b47;border:1px solid #579ff1;border-radius:10px;color:#e9f1ff;font-size:13px;min-height:54px}input.native-photo-picker::file-selector-button{background:#2879d8;color:white;border:0;border-radius:8px;padding:11px 12px;font-size:14px;font-weight:650;margin-right:8px}.note{font-size:12px;line-height:1.6;white-space:pre-wrap}.tablewrap{overflow-x:auto;border:1px solid #304866;border-radius:12px;margin-top:12px}table{border-collapse:collapse;width:100%;min-width:590px}th,td{padding:10px 8px;border-bottom:1px solid #34455e;text-align:left;font-size:13px}th{background:#203653}td input{margin:0;padding:8px;font-size:14px;min-width:75px}td input.product{min-width:165px}.metric{background:#0b1b32;padding:15px;border-radius:12px}.metric b{font-size:25px;display:block;color:#8bd5b5}.positive{color:#ff8e96}.negative{color:#71e3b4}.hide{display:none!important}.preview{max-width:100%;max-height:260px;object-fit:contain;display:block;margin:10px 0;border-radius:10px}#status,#compareOCRStatus{background:#0c1d33;border-left:3px solid #579ff1;padding:12px;border-radius:6px}details{border:1px solid #385574;padding:12px;border-radius:12px;margin:12px 0}summary{cursor:pointer;color:#d0e5ff;font-weight:600}.wide{width:100%}footer{text-align:center;color:#a6b8d0;font-size:12px;padding:20px}@media(max-width:480px){.card{padding:14px}.tabs button{font-size:12px}.grid{gap:8px}.grid .filelabel{font-size:12px;padding:10px 4px}}
+
+#barcodePanel{margin-top:12px}#barcodeVideo{width:100%;max-height:320px;background:#050c16;border-radius:12px;object-fit:cover} .ocr-flag{background:rgba(255,176,64,.11)} .ocr-flag td:first-child{border-left:3px solid #ffb650} .smallbtn{padding:7px 9px;min-height:34px;font-size:12px} #ocrIssues{white-space:pre-wrap}
+.picker-title{display:block;margin-top:10px;font-size:13px;color:#c8d5e8;font-weight:650}.native-photo-picker{touch-action:manipulation} 
+/* Consistent mobile layout — presentation only; application scripts unchanged. */
+:root{--control-height:42px}
+header{padding:16px 14px}header h1{font-size:20px}
+main{width:100%;max-width:940px;padding:10px 12px 64px}
+.card{padding:14px;margin:12px 0;border-radius:14px}
+h2{font-size:17px;margin-bottom:12px}h3{font-size:14px}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:6px}
+.tabs button{min-width:0;width:100%;height:42px;min-height:42px;padding:6px 2px;font-size:12px;line-height:1.2;border-radius:8px}
+.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0;align-items:stretch}
+.actions>button,.actions>.filelabel{width:100%;min-width:0;min-height:42px;height:100%;margin:0;padding:9px 6px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.25;font-size:12px;overflow-wrap:anywhere;border-radius:9px}
+.actions>button:only-child,.actions>.filelabel:only-child{grid-column:1/-1}
+button,.filelabel{min-height:42px;border-radius:9px;font-size:12px}
+button.wide{width:100%;min-height:42px;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid>div{min-width:0}
+input:not([type=file]),select,textarea{min-width:0;max-width:100%;padding:9px;font-size:16px;margin:5px 0 10px}
+/* Native image inputs are full-width and never compete with buttons in a half-width cell. */
+.actions:has(.native-photo-picker){grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.actions:has(.native-photo-picker)>.filelabel{grid-column:1/-1;min-height:42px;height:42px}
+.actions:has(.native-photo-picker)>.picker-title{grid-column:1/-1;display:block;margin:8px 0 0;font-size:12px;line-height:1.3}
+.actions:has(.native-photo-picker)>input.native-photo-picker{grid-column:1/-1;width:100%;min-width:0;max-width:100%;display:block;min-height:44px;height:auto;margin:0;padding:6px;background:#132b47;border:1px solid #579ff1;border-radius:9px;font-size:13px}
+input.native-photo-picker::file-selector-button{min-height:32px;margin-right:8px;padding:7px 10px;font-size:12px;border-radius:7px}
+.preview{max-width:100%;max-height:200px}
+.tablewrap{max-width:100%;-webkit-overflow-scrolling:touch}
+@media(max-width:480px){.card{padding:12px}.grid{gap:8px}.tabs button{font-size:11px}.actions{gap:7px}.actions>button,.actions>.filelabel{font-size:11.5px;padding:8px 5px}}
+
+/* Compact, paired camera / file controls; only presentation changes. */
+.photo-pair{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:8px;align-items:stretch}
+.photo-pair>.filelabel,.photo-pair>.compact-picker{grid-column:auto!important;margin:0!important;min-width:0;height:42px!important;min-height:42px!important}
+.compact-picker{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;background:#304865;border:1px solid #526b87;border-radius:9px;color:#fff;font-weight:650;font-size:12px;line-height:1.15;overflow:hidden;padding:5px;min-width:0;min-height:42px}
+.compact-picker input.native-photo-picker{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;opacity:0!important;display:block!important;cursor:pointer;z-index:1}
+/* Match the Take Photo button visually while retaining the native file picker. */
+.photo-pair>.compact-picker,.compare-photo-pair>.compact-picker{background:#2879d8;border:0;color:#fff;border-radius:9px;font-weight:650;box-shadow:none}
+/* Keep legacy alternate inputs wired, but avoid duplicate visible pickers. */
+#scanFiles,#compareOldFileFiles,#compareNewFileFiles{display:none!important}
+.compare-photo-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px;align-content:start;min-width:0}
+.compare-photo-pair>h3,.compare-photo-pair>.preview,.compare-photo-pair>.note{grid-column:1/-1}
+.compare-photo-pair>.filelabel,.compare-photo-pair>.compact-picker{width:100%;height:42px;min-height:42px;margin:0;padding:7px 3px;font-size:11px;display:flex;align-items:center;justify-content:center;text-align:center;min-width:0}
+.compare-photo-pair>input[type=file]:not(.native-photo-picker){display:none}
+@media(max-width:480px){.compare-photo-pair{gap:5px}.compare-photo-pair>.filelabel,.compare-photo-pair>.compact-picker{font-size:10px;padding:5px 2px}}
+/* Compare: increase red, decrease green, unchanged normal text */
+#directRows td.positive,#compareRows td.positive{color:#ff626b;font-weight:700}
+#directRows td.negative,#compareRows td.negative{color:#54dca0;font-weight:700}
+#directRows td.unchanged,#compareRows td.unchanged{color:inherit;font-weight:inherit}
+
+/* Compare enhancements only */
+.compare-alert{color:#ffba72;font-weight:700}.compare-new{color:#75baff;font-weight:700}.compare-missing{color:#c4b8ff;font-weight:700}.match-review{padding:9px;border:1px solid #596b83;border-radius:9px;margin:8px 0}.match-review button{margin:4px;min-height:34px}.compare-alert-note{font-size:12px;color:#ffcf83}
+.compare-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.compare-tools label{display:block}.compare-tools input,.compare-tools select{margin:4px 0 0}.compare-tools .full{grid-column:1/-1}.compare-price{white-space:nowrap}.compare-price small{display:block;color:#b6c8e2;font-size:11px}.ocr-flag{color:#ffcf83;font-weight:700}.ocr-help{border-left:3px solid #e3ad4e;padding:8px;background:#2c2930;margin:8px 0}.compare-tools input[type=number]{font-size:16px}@media(max-width:420px){.compare-tools{grid-template-columns:1fr 1fr}.compare-tools label{font-size:12px}}
+/* Profit section: compact matching fields and result cards */
+.profit-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.profit-fields>div:last-child{grid-column:1/-1}.profit-fields input{width:100%;box-sizing:border-box}.profit-results{margin:10px 0}.profit-results .metric{min-width:0}.profit-results b{overflow-wrap:anywhere}@media(max-width:380px){.profit-fields{gap:6px}.profit-results .metric{padding:8px}}
+.profit-extra{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.profit-extra>*{min-width:0}.profit-extra input,.profit-extra select{width:100%;box-sizing:border-box}@media(max-width:380px){.profit-extra{grid-template-columns:1fr}}#calcLossWarning:not(:empty){font-weight:700;color:#ff6b6b}#profitSelected{overflow-wrap:anywhere}
+/* Final enhancement panels; existing app colors and controls preserved */
+.ipm-enhance{margin-top:12px}.ipm-enhance .grid{gap:8px}.ipm-mini{font-size:12px}.ipm-stat{background:rgba(120,145,175,.10);border:1px solid rgba(120,145,175,.22);border-radius:9px;padding:10px}.ipm-stat b{display:block;font-size:19px;margin-top:4px}.ipm-alert{color:#ff8585}.ipm-good{color:#6dddab}.ipm-enhance input,.ipm-enhance select{width:100%;box-sizing:border-box}.ipm-duplicate{outline:2px solid #e5a14a;outline-offset:-2px}
+</style><script>const storeScope=new URLSearchParams(location.search).get('store')||'default'; const nativeStorage=window.localStorage; const prefix=storeScope==='default'?'':'gsbm:'+storeScope+':'; const scopedStorage={getItem:k=>nativeStorage.getItem(prefix+k),setItem:(k,v)=>nativeStorage.setItem(prefix+k,v),removeItem:k=>nativeStorage.removeItem(prefix+k),key:n=>Object.keys(nativeStorage).filter(k=>prefix?k.startsWith(prefix):!k.startsWith('gsbm:')).map(k=>k.slice(prefix.length))[n]??null,get length(){return Object.keys(nativeStorage).filter(k=>prefix?k.startsWith(prefix):!k.startsWith('gsbm:')).length}};</script><style>body{background:#080e18!important;color:#edf3ff} .sale,.stat,.card{background:#142338!important;border:1px solid #304866} button{border-radius:10px!important} @media print{body{background:white!important}.sale,.stat,.card{background:white!important}}</style></head><body><header><h1>◈ Invoice Profit Manager</h1><small>Private Invoice Workspace · iPhone Edition</small></header><main><nav class="tabs"><button data-tab="scan" onclick="tab('scan')">Scan</button><button data-tab="profit" class="secondary" onclick="tab('profit')">Profit</button><button data-tab="compare" class="secondary" onclick="tab('compare')">Compare</button><button data-tab="saved" class="secondary" onclick="tab('saved')">Saved</button></nav>
+<section id="scan" class="tab active"><div class="card"><h2>New Invoice</h2><div class="grid"><div><label>Supplier</label><input id="supplier" placeholder="Supplier name"></div><div><label>Invoice Date</label><input id="invdate" type="date"><label>Invoice Number (optional)</label><input id="invoiceNumber" placeholder="Invoice #"></div></div><div class="actions photo-pair"><label class="filelabel" for="camera">📷 Take Photo</label><input id="camera" type="file" accept="image/*" capture="environment"><div class="compact-picker"><span>▧ Choose Photo</span><input id="gallery" class="native-photo-picker" type="file" accept="image/*" aria-label="Select invoice from Photos"></div><input id="scanFiles" class="native-photo-picker" type="file" aria-label="Select invoice from Files"></div><div class="actions"><button class="secondary" id="startBarcode" onclick="startBarcodeScan()">▥ Scan Barcode (Live Camera)</button></div><div id="barcodePanel" class="card hide"><h3>Live Barcode Scanner</h3><video id="barcodeVideo" autoplay muted playsinline></video><p id="barcodeStatus" class="note" role="status">Point your camera at a UPC/EAN barcode.</p><div class="actions"><button class="danger" onclick="stopBarcodeScan()">Stop Camera</button></div><p class="note">Requires HTTPS and camera permission. The barcode is attached to the selected product row, or a new row is created. No photo is uploaded.</p></div><img id="preview" class="preview hide" alt="Invoice preview"><div id="status" class="note" role="status" aria-live="polite">Select an invoice image, then tap Extract Products (OCR).</div><div class="actions"><button class="secondary" onclick="testOCR()">Test OCR Engine</button><button id="extract" onclick="extractText()">Extract Products (OCR)</button><button class="secondary" onclick="addRow()">+ Add Product Manually</button></div><details id="ocrReview"><summary>Review OCR text / manual paste</summary><textarea id="ocrText" rows="7" placeholder="COFFEE 2 x 12.50&#10;SODA 6 3.25"></textarea><button onclick="parsePastedText()">Parse Text into Products</button></details><p class="note">OCR downloads its recognition engine using the internet. Use the HTTPS GitHub Pages site in Safari. Always verify product names, quantities and unit costs before saving.</p></div><div class="card" id="qualityPanel"><h2>Quality Check &amp; OCR Review</h2><p class="note">Check extracted rows before saving. Highlighted rows need attention.</p><div class="actions"><button class="secondary" onclick="reviewOCRRows()">Review OCR Products</button><button class="secondary" onclick="runProfitTests()">Run Calculation Tests</button></div><p id="reviewResult" class="note" aria-live="polite"></p><p id="testResult" class="note" aria-live="polite"></p></div><div class="card"><h2>Invoice Products</h2><div class="grid"><div><label>Default Profit (%)</label><input id="defaultMarkup" type="number" min="0" step="0.1" value="30" onchange="applyMarkup()"></div><input type="hidden" id="method" value="markup"></div><div id="invoiceTotals" class="metric note" aria-live="polite"></div><p id="ocrIssues" class="note" role="status"></p><p id="scanWarning" class="note">OCR results are estimates. Confirm unit price, pack size, and quantities before saving.</p><div class="tablewrap"><table><thead><tr><th>Product</th><th>Barcode</th><th>Pack / Unit</th><th>Qty</th><th>Unit Cost $</th><th>Profit %</th><th>Sale $</th><th>Barcode Camera</th><th>Profit</th><th></th></tr></thead><tbody id="rows"></tbody></table></div><div class="actions"><button onclick="saveInvoice()">✓ Save Invoice</button><button class="secondary" onclick="clearInvoice()">Clear</button></div></div><div class="card ipm-enhance" id="scanEnhance"><h2>Invoice Quality & Duplicate Check</h2><p class="note">OCR may miss or misread lines. Check the first and last products against the photo before saving.</p><div class="actions"><button class="secondary" onclick="ipmAuditScan()">Check All Rows & Duplicates</button><button class="secondary" onclick="ipmShowSupplierHistory()">Supplier History</button></div><div id="ipmScanAudit" class="note" role="status"></div><div id="ipmSupplierHistory" class="note"></div></div></section>
+<section id="profit" class="tab"><div class="card"><h2>Profit Calculator</h2><p id="profitSelected" class="note">Select a product in Scan to send its cost here, or enter values manually.</p><div class="profit-fields"><div><label for="calcCost">Box Cost ($)</label><input id="calcCost" type="number" min="0" step="0.01" value="" placeholder="Enter box cost" oninput="calculate()"></div><div><label for="calcUnits">Units per Box</label><input id="calcUnits" type="number" min="1" step="1" value="" placeholder="Number of items" oninput="calculate()"></div><div><label for="calcPct">Profit (%)</label><input id="calcPct" type="number" min="0" step="0.1" value="" placeholder="Enter profit %" oninput="calculate()"></div></div><div class="profit-extra"><div><label for="calcRounding">Selling Price Rounding</label><select id="calcRounding" onchange="calculate()"><option value="none">Exact (2 decimals)</option><option value="05">Round up to $0.05</option><option value="10">Round up to $0.10</option><option value="99">Round up to ending .99</option></select></div></div><input type="hidden" id="calcMethod" value="markup"><div class="grid profit-results"><div class="metric"><small>Unit Cost</small><b id="calcUnitCost">—</b></div><div class="metric"><small>Actual Profit %</small><b id="calcActualPct">—</b></div><div class="metric"><small>Box Selling Price (rounded units × quantity)</small><b id="calcSale">—</b></div><div class="metric"><small>Unit Selling Price</small><b id="calcUnitSale">—</b></div></div><div class="grid profit-results"><div class="metric"><small>Profit per Box</small><b id="calcGain">—</b></div><div class="metric"><small>Profit per Unit</small><b id="calcUnitGain">—</b></div></div><p id="calcLossWarning" class="note" role="alert"></p><p id="calcHint" class="note" role="status" aria-live="polite"></p></div></section>
+<section id="compare" class="tab"><p id="compareDraftStatus" class="note" aria-live="polite"></p><div class="card"><h2>Compare Two Invoice Photos</h2><p class="note">Use Choose Photo for the first part, then Add Another Photo for each additional part. Photos are read in the displayed order; you can reorder or remove them. Keep 2–3 overlapping lines between photos. Use the Photos picker for each week. If the iPhone Photos option closes unexpectedly, use the separate Files picker. Select an older and newer invoice from the same supplier. Compare UNIT prices for the same pack sizes.</p><div class="grid"><div class="compare-photo-pair"><h3>Week 1 — Older</h3><label class="filelabel" for="compareOldCamera">📷 Take Photo</label><input id="compareOldCamera" type="file" accept="image/*" capture="environment"><div class="compact-picker"><span>▧ Choose Photo</span><input id="compareOldFile" class="native-photo-picker" type="file" accept="image/*" aria-label="Select older invoice from Photos"></div><input id="compareOldFileFiles" class="native-photo-picker" type="file" aria-label="Select older invoice from Files"><div class="compact-picker"><span>＋ Add Another Photo</span><input id="compareOldAdd" class="native-photo-picker" type="file" accept="image/*" multiple aria-label="Add more photos for week 1"></div><div id="compareOldPhotoList" class="note" aria-live="polite"></div><img id="compareOldPreview" class="preview hide" alt="Older invoice"><p id="compareOldStatus" class="note">No image selected</p></div><div class="compare-photo-pair"><h3>Week 2 — Newer</h3><label class="filelabel" for="compareNewCamera">📷 Take Photo</label><input id="compareNewCamera" type="file" accept="image/*" capture="environment"><div class="compact-picker"><span>▧ Choose Photo</span><input id="compareNewFile" class="native-photo-picker" type="file" accept="image/*" aria-label="Select newer invoice from Photos"></div><input id="compareNewFileFiles" class="native-photo-picker" type="file" aria-label="Select newer invoice from Files"><div class="compact-picker"><span>＋ Add Another Photo</span><input id="compareNewAdd" class="native-photo-picker" type="file" accept="image/*" multiple aria-label="Add more photos for week 2"></div><div id="compareNewPhotoList" class="note" aria-live="polite"></div><img id="compareNewPreview" class="preview hide" alt="Newer invoice"><p id="compareNewStatus" class="note">No image selected</p></div></div><button class="wide" id="compareExtract" onclick="extractBothCompare()">Extract & Compare Prices (OCR)</button><p id="compareOCRStatus" class="note" role="status" aria-live="polite">Select at least one photo for each week.</p><details id="compareReview"><summary>Review or correct extracted products</summary><p class="note">Each line: PRODUCT NAME, QUANTITY, UNIT COST. You can edit these lists manually.</p><p class="ocr-help">⚠ OCR review: verify prices of 0, unusual quantities, missing lines and pack sizes. Unrecognized lines appear in Original OCR text. This is a review warning, not a confidence score from the OCR engine. Never use unchecked OCR prices to update retail pricing.</p><div class="grid"><div><label>Week 1 products</label><textarea id="compareOldText" rows="12" placeholder="Coca Cola, 24, 1.25"></textarea></div><div><label>Week 2 products</label><textarea id="compareNewText" rows="12" placeholder="Coca Cola, 24, 1.40"></textarea></div></div><button class="wide secondary" onclick="compareReviewed()">Compare Reviewed Products</button><details><summary>Original OCR text (including lines not recognized)</summary><div class="grid"><textarea id="compareOldRaw" rows="10" readonly></textarea><textarea id="compareNewRaw" rows="10" readonly></textarea></div></details></details><div class="actions"><button class="secondary" onclick="clearComparison()">Clear / Reset</button><button onclick="saveComparison()">Save Comparison</button><button class="secondary" onclick="loadComparison()">Load Saved Comparison</button><button class="secondary" onclick="printComparison()">Export PDF / Print</button></div><div class="grid"><div><label>Supplier (optional)</label><input id="compareSupplier" placeholder="Supplier name"></div><div><label>Comparison date</label><input id="compareDate" type="date"></div></div><div id="comparisonArchive" class="note"></div><div class="compare-tools"><div class="full"><label for="compareSearch">Search product / barcode</label><input id="compareSearch" type="search" placeholder="Search compared products" oninput="refreshComparisonViews()"></div><div><label for="compareFilter">Show results</label><select id="compareFilter" onchange="refreshComparisonViews()"><option value="all">All products</option><option value="up">Increased only</option><option value="down">Decreased only</option><option value="same">Unchanged only</option><option value="unmatched">New / Missing</option><option value="new">New products only</option><option value="missing">Missing products only</option></select></div><div><label for="compareSort">Sort by</label><select id="compareSort" onchange="refreshComparisonViews()"><option value="increase">Largest increase first</option><option value="percent">Highest increase %</option><option value="name">Product name A–Z</option></select></div><div><label for="compareProfitPct">Target profit %</label><input id="compareProfitPct" type="number" min="0" max="99" step="0.1" value="30" oninput="refreshComparisonViews()"></div><input type="hidden" id="compareProfitMethod" value="markup"><p class="note full">Suggested sale price uses the NEW unit cost plus your Profit % (Markup on Cost). Verify pack sizes and OCR before changing shelf prices.</p></div><div class="compare-tools"><div><label for="priceAlertPct">Price increase alert %</label><input id="priceAlertPct" type="number" min="0" max="10000" step="0.1" value="10" oninput="refreshComparisonViews()"></div><div><label for="matchReviewMode">Name matching</label><select id="matchReviewMode" onchange="compareReviewed();compare()"><option value="suggest">Suggest & flag uncertain</option><option value="strict">Confirmed / exact only</option></select></div></div><div id="matchReviewPanel" class="note" aria-live="polite"></div><div id="directSummary" class="note"></div><p class="note">Price matching is suggested only. Confirm pack size, item identity and OCR results before changing shelf prices.</p><div class="tablewrap"><table><thead><tr><th>Product</th><th>Old Cost</th><th>New Cost</th><th>Change</th><th>Status</th><th>Suggested Sale</th></tr></thead><tbody id="directRows"></tbody></table></div></div><div class="card"><h2>Compare Saved Invoices</h2><label>Older Invoice</label><select id="oldInv" onchange="compare()"></select><label>Newer Invoice</label><select id="newInv" onchange="compare()"></select><p class="note">Search, filters, sorting and suggested prices above also apply to saved invoices.</p><div id="compareSummary" class="note"></div><div class="tablewrap"><table><thead><tr><th>Product</th><th>Old Cost</th><th>New Cost</th><th>Change</th><th>Change % / Status</th><th>Suggested Sale</th></tr></thead><tbody id="compareRows"></tbody></table></div></div><div class="card ipm-enhance" id="ipmDashboard"><h2>Price Change Dashboard</h2><div class="grid"><div class="ipm-stat">Increased <b id="ipmUp" class="ipm-alert">—</b></div><div class="ipm-stat">Decreased <b id="ipmDown" class="ipm-good">—</b></div><div class="ipm-stat">Unchanged <b id="ipmSame">—</b></div><div class="ipm-stat">New / Missing <b id="ipmMissing">—</b></div></div><p id="ipmBiggest" class="note">Run a comparison to see price changes.</p><div class="grid"><div><label for="ipmAlert">Alert threshold (%)</label><input id="ipmAlert" type="number" min="0" value="10" oninput="ipmDashboardRefresh()"></div><div><label for="ipmExpectedQty">Expected units to purchase (per product)</label><input id="ipmExpectedQty" type="number" min="1" step="1" value="1" oninput="ipmDashboardRefresh()"></div></div><p id="ipmImpact" class="note"></p><p class="note">Cost impact is an estimate using the same expected quantity for each matched product, not an accounting profit statement.</p></div></section>
+<section id="saved" class="tab"><div class="card"><h2>Saved Invoices</h2><div id="savedList"></div><div class="actions"><button onclick="exportData()">↓ Export Backup (JSON)</button><button class="secondary" onclick="exportFullBackup()">↓ Backup + Photos (JSON)</button><button class="secondary" onclick="exportCSV()">↓ Export Products (CSV)</button><label class="filelabel secondary" for="importFile">Import Backup</label><input id="importFile" type="file" accept="application/json,.json"></div><p class="note">Product records are saved locally in this browser, not on a server. Export backups regularly and verify the exported JSON file before clearing Safari data. Original invoice photos are stored locally in this browser when supported. Full backups include photos up to the size limit; regular JSON backups do not. Both backup types include saved comparisons and confirmed name matches in this version. Keep the original photos separately.</p></div><div class="card ipm-enhance"><h2>Data Safety & Offline Status</h2><p id="ipmOffline" class="note"></p><p id="ipmBackupStatus" class="note"></p><div class="actions"><button class="secondary" onclick="ipmCheckStorage()">Check Storage</button><button class="secondary" onclick="ipmRunFinalTests()">Run Final Quality Tests</button></div><p id="ipmFinalTests" class="note"></p><p class="note">Offline use depends on files already cached by Safari. First-time OCR and barcode library loading may require internet. Backups must be downloaded and kept outside Safari.</p></div></section><footer>Invoice Profit Manager · Personal Edition</footer></main>
+<script>
+'use strict';
+const KEY='ipm_invoices_v1', $=id=>document.getElementById(id), money=n=>'$'+Number(n).toFixed(2), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let invoices=[],items=[],currentImage=null,currentId=null,comparisonFiles={old:[],new:[]},ocrPromise=null,dirty=false,photoLoadToken=0;
+let barcodeStream=null,barcodeTimer=null,barcodeTarget=null,barcodeReader=null,barcodeControls=null,barcodeBusy=false;
+const DRAFT_KEY='ipm_draft_v2', MAX_BACKUP_BYTES=30*1024*1024;
+function markDirty(){dirty=true;saveDraft()}
+function saveDraft(){try{scopedStorage.setItem(DRAFT_KEY,JSON.stringify({supplier:$('supplier').value,number:$('invoiceNumber').value,date:$('invdate').value,method:$('method').value,defaultMarkup:$('defaultMarkup').value,items,currentId}))}catch(e){$('status').textContent='Draft could not be saved. Export your invoices regularly.'}}
+function clearDraft(){dirty=false;try{scopedStorage.removeItem(DRAFT_KEY)}catch(e){}}
+function restoreDraft(){try{const d=JSON.parse(scopedStorage.getItem(DRAFT_KEY)||'null');if(!d||!Array.isArray(d.items))return; if(!confirm('Restore your unsaved invoice draft?')){clearDraft();return}items=d.items.filter(x=>x&&typeof x.name==='string').slice(0,3000);currentId=typeof d.currentId==='string'?d.currentId:null;$('supplier').value=d.supplier||'';$('invoiceNumber').value=d.number||'';$('invdate').value=d.date||localDate();$('method').value='markup';$('defaultMarkup').value=d.defaultMarkup||30;dirty=true;renderRows();$('status').textContent='Unsaved draft restored. Photos are not included; reselect the image if needed.'}catch(e){clearDraft()}}
+const uid=()=>String(Date.now())+'_'+Math.random().toString(36).slice(2,7);
+function localDate(){let d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+function persist(){try{scopedStorage.setItem(KEY,JSON.stringify(invoices));return true}catch(e){alert('Unable to save locally. Export a backup or free browser storage.');return false}}
+function load(){try{invoices=JSON.parse(scopedStorage.getItem(KEY)||'[]');if(!Array.isArray(invoices))invoices=[]}catch(e){invoices=[]}}
+function tab(id){
+ const target=document.getElementById(id);if(!target)return;
+ document.querySelectorAll('.tab').forEach(x=>{x.classList.toggle('active',x.id===id);x.style.display=x.id===id?'block':'none'});
+ document.querySelectorAll('[data-tab]').forEach(x=>{x.classList.toggle('secondary',x.dataset.tab!==id);x.setAttribute('aria-selected',String(x.dataset.tab===id))});
+ try{if(id!=='scan')stopBarcodeScan()}catch(e){console.warn('Camera cleanup:',e)}
+ try{if(id==='saved')renderSaved();if(id==='compare')renderSelects()}catch(e){console.warn('Tab data:',e)}
+}
+
+function sale(cost,pct,method){cost=Number(cost);pct=Number(pct);if(!Number.isFinite(cost)||!Number.isFinite(pct)||cost<0||pct<0)return NaN;if(method==='margin')return pct>=100?NaN:cost/(1-pct/100);return cost*(1+pct/100)}
+function addRow(name='',qty=1,cost=0,pct){items.push({name,barcode:'',pack:'',qty:Number(qty)||1,cost:Number(cost)||0,pct:pct===undefined?Number($('defaultMarkup').value)||0:Number(pct)});markDirty();renderRows()}
+function updateRow(i,key,value){if(!items[i])return;items[i][key]=['name','barcode','pack'].includes(key)?value:(value.trim()===''?NaN:Number(value));if(items[i].ocrWarning)items[i].ocrWarning='';markDirty();renderRows(false)}
+function renderRows(rebuild=true){const tbody=$('rows');if(rebuild)tbody.innerHTML=items.map((r,i)=>`<tr class="${r.ocrWarning?'ocr-flag':''}"><td><input class="product" aria-label="Product" value="${esc(r.name)}" oninput="updateRow(${i},'name',this.value)"></td><td><input aria-label="Barcode" value="${esc(r.barcode||'')}" oninput="updateRow(${i},'barcode',this.value)"></td><td><input aria-label="Pack size / unit" placeholder="e.g. 12 oz" value="${esc(r.pack||'')}" oninput="updateRow(${i},'pack',this.value)"></td><td><input type="number" min="0" step="1" value="${r.qty}" oninput="updateRow(${i},'qty',this.value)"></td><td><input type="number" min="0" step="0.01" value="${r.cost}" oninput="updateRow(${i},'cost',this.value)"></td><td><input type="number" min="0" step="0.1" value="${r.pct}" oninput="updateRow(${i},'pct',this.value)"></td><td class="price"></td><td><button class="secondary smallbtn" onclick="startBarcodeScan(${i})" aria-label="Scan barcode for this product">Scan</button></td><td><button class="secondary smallbtn" onclick="sendToProfit(${i})" aria-label="Send product to Profit calculator">Profit →</button></td><td><button class="danger" onclick="items.splice(${i},1);markDirty();renderRows()">×</button></td></tr>`).join('');tbody.querySelectorAll('.price').forEach((el,i)=>{let n=sale(items[i].cost,items[i].pct,$('method').value);el.textContent=Number.isFinite(n)?money(n):'Invalid'});const valid=items.filter(r=>Number.isFinite(sale(r.cost,r.pct,$('method').value))&&Number(r.qty)>0);const cost=valid.reduce((n,r)=>n+r.qty*r.cost,0),revenue=valid.reduce((n,r)=>n+r.qty*sale(r.cost,r.pct,$('method').value),0);$('invoiceTotals').textContent='Invoice purchase cost: '+money(cost)+' · Suggested sales total: '+money(revenue)+' · Expected gross profit: '+money(revenue-cost)+' (before tax, fees and expenses)';}
+function updateTotals(){let cost=0,revenue=0;for(const r of items){const q=Number(r.qty),c=Number(r.cost),v=sale(c,r.pct,$('method').value);if(q>0&&Number.isFinite(v)){cost+=q*c;revenue+=q*v}}$('invoiceTotals').textContent='Purchase total: '+money(cost)+' · Estimated sales: '+money(revenue)+' · Estimated gross profit: '+money(revenue-cost)}
+async function testOCR(){const el=$('status');el.textContent='Checking OCR engine…';try{const T=await loadOCR();const worker=await T.createWorker('eng');await worker.terminate();el.textContent='OCR engine is ready. Select an invoice photo.'}catch(e){el.textContent='OCR test failed: '+e.message+' — Try Safari with an internet connection.'}}
+function applyMarkup(){items.forEach(x=>x.pct=Number($('defaultMarkup').value)||0);markDirty();renderRows()}
+function clearInvoice(){stopBarcodeScan();if(items.length&&!confirm('Clear current invoice?'))return;photoLoadToken++;clearDraft();items=[];currentId=null;currentImage=null;comparisonFiles={old:[],new:[]};$('supplier').value='';$('invdate').value=localDate();$('invoiceNumber').value='';$('preview').classList.add('hide');$('preview').removeAttribute('src');$('status').textContent='Select an invoice image, then tap Extract Products (OCR).';$('ocrText').value='';$('camera').value='';$('gallery').value='';$('scanFiles').value='';renderRows()}
+function previewFile(file,imgId){const img=$(imgId),url=URL.createObjectURL(file);img.src=url;img.classList.remove('hide');img.onload=()=>URL.revokeObjectURL(url)}
+function chooseFile(file){stopBarcodeScan();if(!file)return;if(!(file.type.startsWith('image/')||/\.(heic|heif)$/i.test(file.name))){$('status').textContent='Please select an image.';return}currentImage=file;$('ocrText').value='';$('ocrIssues').textContent='';markDirty();previewFile(file,'preview');$('status').textContent='Image selected: '+file.name+'\nTap Extract Products (OCR).'}
+$('camera').addEventListener('change',e=>chooseFile(e.target.files[0]));['gallery','scanFiles'].forEach(id=>$(id).addEventListener('change',e=>{chooseFile(e.target.files[0]);e.target.value=''}));
+
+function barcodeMessage(msg){$('barcodeStatus').textContent=msg}
+function applyBarcode(code){
+ code=String(code||'').trim();if(!/^\d{8,14}$/.test(code)&&!/^[A-Za-z0-9-]{6,40}$/.test(code)){barcodeMessage('Unrecognized barcode format. Try again.');return}
+ let i=barcodeTarget;
+ if(i===null||!items[i]){i=items.findIndex(x=>String(x.barcode||'')===code);if(i<0){addRow();i=items.length-1}}
+ const other=items.findIndex((x,j)=>j!==i&&String(x.barcode||'')===code);
+ if(other>=0){barcodeMessage('Barcode already belongs to row '+(other+1)+'. Review before reusing.');return}
+ items[i].barcode=code;markDirty();renderRows();stopBarcodeScan();$('status').textContent='Barcode '+code+' saved to product row '+(i+1)+'.';
+}
+function stopBarcodeScan(hide=true){
+ if(barcodeTimer){clearTimeout(barcodeTimer);barcodeTimer=null}
+ if(barcodeControls){try{barcodeControls.stop()}catch(e){}barcodeControls=null}
+ if(barcodeReader){try{barcodeReader.reset()}catch(e){}barcodeReader=null}
+ if(barcodeStream){barcodeStream.getTracks().forEach(t=>t.stop());barcodeStream=null}
+ const v=$('barcodeVideo');if(v){v.pause();v.srcObject=null}
+ barcodeBusy=false;if(hide&&$('barcodePanel'))$('barcodePanel').classList.add('hide');
+}
+async function loadBarcodeFallback(){
+ if(window.ZXing&&window.ZXing.BrowserMultiFormatReader)return window.ZXing;
+ for(const src of ['https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js','https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js']){
+  try{await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=src;script.onload=resolve;script.onerror=reject;document.head.appendChild(script)});if(window.ZXing?.BrowserMultiFormatReader)return window.ZXing}catch(e){}
+ }
+ throw Error('Barcode reader library could not load. Check your internet connection.');
+}
+async function startBarcodeScan(index=null){
+ stopBarcodeScan();barcodeTarget=index;$('barcodePanel').classList.remove('hide');
+ if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){barcodeMessage('Live camera requires HTTPS in Safari and camera permission.');return}
+ barcodeMessage('Requesting rear camera permission…');
+ try{
+  barcodeStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}});
+  const video=$('barcodeVideo');video.srcObject=barcodeStream;await video.play();
+  barcodeMessage('Scanning… hold the barcode steady inside the camera view.');
+  if('BarcodeDetector' in window){
+   try{const formats=await BarcodeDetector.getSupportedFormats();const selected=['upc_a','upc_e','ean_13','ean_8','code_128'].filter(f=>formats.includes(f));
+    if(selected.length){const detector=new BarcodeDetector({formats:selected});
+     const tick=async()=>{if(!barcodeStream||barcodeBusy)return;barcodeBusy=true;try{const found=await detector.detect(video);if(found.length){applyBarcode(found[0].rawValue);return}}catch(e){}finally{barcodeBusy=false}if(barcodeStream)barcodeTimer=setTimeout(tick,180)};tick();return}
+   }catch(e){}
+  }
+  const ZX=await loadBarcodeFallback();if(!barcodeStream)return;
+  barcodeReader=new ZX.BrowserMultiFormatReader();
+  // ZXing decodes from the already-authorized video element; do not request another camera stream.
+  const decode=async()=>{if(!barcodeStream)return;try{const result=await barcodeReader.decodeOnceFromVideoElement(video);if(result){applyBarcode(result.getText());return}}catch(e){if(barcodeStream)barcodeMessage('Barcode not detected yet. Keep the label in focus.')}if(barcodeStream)barcodeTimer=setTimeout(decode,250)};
+  decode();
+ }catch(e){barcodeMessage('Camera scanner unavailable: '+(e.message||e)+'. Use Safari on HTTPS, allow Camera, and retry.');stopBarcodeScan(false)}
+}
+function parseOCR(text){
+ const found=[],issues=[],unmatched=[];
+ const lines=String(text||'').split(/\r?\n/);
+ const priceToken=/^\$?-?\d{1,7}(?:,\d{3})*(?:\.\d{1,3})?$/;
+ const numeric=v=>Number(String(v).replace(/[$,]/g,''));
+ const skip=/\b(subtotal|grand total|total due|sales tax|balance|payment|invoice|amount due|discount|change due|shipping|freight|previous balance|remit to)\b/i;
+ for(let index=0;index<lines.length;index++){
+  const original=lines[index],line=original.replace(/[|¦]/g,' ').replace(/\s+/g,' ').trim();
+  if(!line||skip.test(line)||/^(tax|total|date|phone|address|page|description|item|quantity|unit price|extended price)\b/i.test(line))continue;
+  let tokens=line.split(' '),end=[];
+  while(tokens.length&&end.length<5&&priceToken.test(tokens[tokens.length-1]))end.unshift(tokens.pop());
+  let name=tokens.join(' ').replace(/^[#*\-\s]+/,'').trim();
+  let qty=1,cost=NaN,total=null,warning='';
+  const explicit=line.match(/^(.{2,}?)\s+(\d{1,5})\s*[xX@]\s*\$?([\d,]+\.\d{1,3})(?:\s+\$?([\d,]+\.\d{1,3}))?$/);
+  if(explicit){name=explicit[1];qty=+explicit[2];cost=numeric(explicit[3]);if(explicit[4])total=numeric(explicit[4]);}
+  else if(end.length){
+   // Common wholesale layouts: name qty unit-price extension; name unit-price extension; name price.
+   if(end.length>=3&&Number.isInteger(numeric(end[end.length-3]))&&numeric(end[end.length-3])>0&&numeric(end[end.length-3])<=100000){
+    qty=numeric(end[end.length-3]);cost=numeric(end[end.length-2]);total=numeric(end[end.length-1]);
+    if(end.length>3){name=[name,...end.slice(0,-3)].join(' ').trim();}
+   }else if(end.length>=2){
+    const last=numeric(end[end.length-1]),prev=numeric(end[end.length-2]);
+    if(Number.isInteger(prev)&&prev>0&&prev<=100000){qty=prev;cost=last;warning='Check whether the last number is unit cost or line total';}
+    else{cost=prev;total=last;warning='Quantity missing; check whether the prices are unit and extended costs';}
+    if(end.length>2)name=[name,...end.slice(0,-2)].join(' ').trim();
+   }else{cost=numeric(end[0]);warning='Only one price detected; verify unit cost and quantity';}
+  }
+  name=name.replace(/^[#*\-\s]+/,'').trim();
+  if(name.length<2||!/[a-z\u0600-\u06ff]/i.test(name)||!Number.isFinite(cost)||cost<=0||cost>100000||qty<=0){
+   if(/[a-z\u0600-\u06ff]/i.test(line)&&/\d/.test(line))unmatched.push('Line '+(index+1)+': '+line);
+   continue;
+  }
+  if(total!==null&&Math.abs(qty*cost-total)>Math.max(.07,Math.abs(total)*.005))warning+=(warning?'; ':'')+'Quantity × unit cost differs from line total';
+  if(/\b(case|carton|box|pack|ct|pk)\b/i.test(name))warning+=(warning?'; ':'')+'Check pack size';
+  found.push({name,barcode:'',pack:'',qty,cost,pct:Number($('defaultMarkup').value)||0,ocrWarning:warning,ocrLine:index+1});
+  if(warning)issues.push('Line '+(index+1)+' ('+name+'): '+warning);
+ }
+ parseOCR.lastIssues=issues;parseOCR.unmatched=unmatched;parseOCR.lineCount=lines.filter(x=>x.trim()).length;
+ return found;
+}
+function ocrReport(parsed){return 'Recognized '+parsed.length+' possible products from '+parseOCR.lineCount+' text lines. '+parseOCR.unmatched.length+' unparsed candidate lines.\n'+(parseOCR.lastIssues.length?'Review warnings:\n'+parseOCR.lastIssues.join('\n')+'\n':'')+(parseOCR.unmatched.length?'Not imported (review OCR text):\n'+parseOCR.unmatched.join('\n'):'Check every product against the photo.');}
+function parsePastedText(){const raw=$('ocrText').value.trim();if(!raw){$('status').textContent='Paste text first.';return}const parsed=parseOCR(raw);$('ocrIssues').textContent=ocrReport(parsed);if(parsed.length){items.push(...parsed);markDirty();renderRows();$('status').textContent='Added '+parsed.length+' possible products. Verify all values.'}else $('status').textContent='No products matched. Example: COFFEE 2 x 12.50'}
+async function loadOCR(){
+ if(window.Tesseract)return window.Tesseract;
+ if(ocrPromise)return ocrPromise;
+ ocrPromise=(async()=>{
+  const sources=['https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js','https://unpkg.com/tesseract.js@5.1.1/dist/tesseract.min.js'];
+  for(const src of sources){try{await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=src;script.onload=resolve;script.onerror=()=>{script.remove();reject(new Error('Download failed'))};document.head.appendChild(script)});if(window.Tesseract)return window.Tesseract}catch(e){}}
+  throw new Error('Could not load OCR. Open your HTTPS GitHub Pages website in Safari and check the internet connection.');
+ })();
+ try{return await ocrPromise}catch(e){ocrPromise=null;throw e}
+}
+async function prepareOCRImage(file){
+ if(!(file.type.startsWith('image/')||/\.(heic|heif)$/i.test(file.name)))throw Error('Please select an image.');
+ if(!('createImageBitmap' in window))return file;
+ try{
+  const bitmap=await createImageBitmap(file);const maxSide=3400,scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));
+  const canvas=document.createElement('canvas');canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);
+  const ctx=canvas.getContext('2d');if(!ctx){bitmap.close();return file}ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
+  return await new Promise(resolve=>canvas.toBlob(blob=>resolve(blob||file),'image/jpeg',0.92));
+ }catch(e){return file}
+}
+// Read long invoices in overlapping vertical bands without shrinking their text.
+async function recognize(file,statusId,label='Invoice'){
+ const T=await loadOCR();$(statusId).textContent=label+': preparing image…';
+ let worker,bitmap;
+ try{
+  worker=await T.createWorker('eng',1,{logger:m=>{if(m.status==='recognizing text')$(statusId).textContent=label+': recognizing '+Math.round((m.progress||0)*100)+'%';}});
+  try{bitmap=await createImageBitmap(file)}catch(e){const prepared=await prepareOCRImage(file);const r=await worker.recognize(prepared);return r.data.text||''}
+  const width=bitmap.width,height=bitmap.height;
+  // Limit canvas memory on iPhone. Preserve horizontal legibility and process every vertical band.
+  const scale=Math.min(1,1900/width),bandHeight=Math.min(height,Math.max(900,Math.floor(2400/scale)));
+  const overlap=Math.min(220,Math.floor(bandHeight*.12));const step=Math.max(1,bandHeight-overlap);
+  const parts=[];
+  for(let top=0;top<height;top+=step){
+   const h=Math.min(bandHeight,height-top),canvas=document.createElement('canvas');
+   canvas.width=Math.max(1,Math.round(width*scale));canvas.height=Math.max(1,Math.round(h*scale));
+   const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,top,width,h,0,0,canvas.width,canvas.height);
+   $(statusId).textContent=label+': reading section '+(parts.length+1)+' of '+Math.ceil(Math.max(1,height-bandHeight)/step+1)+'…';
+   const r=await worker.recognize(canvas);const lines=(r.data.text||'').split(/\r?\n/).filter(x=>x.trim());
+   if(parts.length){const previous=parts[parts.length-1];let duplicate=0;const norm=x=>x.toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]/g,'');
+    for(let k=Math.min(7,previous.length,lines.length);k>0;k--){if(previous.slice(-k).map(norm).join('|')===lines.slice(0,k).map(norm).join('|')){duplicate=k;break}}
+    parts.push(lines.slice(duplicate));
+   }else parts.push(lines);
+   canvas.width=canvas.height=0;
+   if(top+h>=height)break;
+  }
+  return parts.flat().join('\n');
+ }finally{if(bitmap)bitmap.close();if(worker)await worker.terminate()}
+}
+async function extractText(){if(!currentImage){$('status').textContent='Select a photo from Camera or Photo Library first.';return}const btn=$('extract');btn.disabled=true;$('status').textContent='Loading OCR engine… This can take a moment on first use.';try{const raw=await recognize(currentImage,'status');$('ocrText').value=raw;const parsed=parseOCR(raw);$('ocrIssues').textContent=ocrReport(parsed);let preserved=false;if(parsed.length){if(items.length&&!confirm('OCR found '+parsed.length+' lines. Replace current product rows? Cancel keeps your manual edits.')){preserved=true;}else{items=parsed;markDirty();renderRows()}}$('ocrReview').open=true;$('status').textContent=preserved?'OCR text ready. Existing product rows preserved. Review the text below.':'OCR finished: '+parsed.length+' possible products; '+parseOCR.unmatched.length+' candidate lines need review. Check the bottom of the original image before saving.'}catch(e){$('status').textContent='OCR failed: '+e.message+'\nYou can paste text or add products manually.';$('ocrReview').open=true}finally{btn.disabled=false}}
+function photoDB(){return new Promise((resolve,reject)=>{if(!window.indexedDB)return reject(Error('Photo storage unavailable'));const req=indexedDB.open(prefix+'ipm_invoice_photos',1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('photos'))req.result.createObjectStore('photos')};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+async function storePhoto(id,file){const db=await photoDB();return new Promise((resolve,reject)=>{const tx=db.transaction('photos','readwrite');tx.objectStore('photos').put(file,id);tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}})}
+async function fetchPhoto(id){const db=await photoDB();return new Promise((resolve,reject)=>{const tx=db.transaction('photos','readonly');const req=tx.objectStore('photos').get(id);req.onsuccess=()=>{db.close();resolve(req.result)};req.onerror=()=>{db.close();reject(req.error)}})}
+async function removePhoto(id){const db=await photoDB();return new Promise((resolve,reject)=>{const tx=db.transaction('photos','readwrite');tx.objectStore('photos').delete(id);tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}})}
+async function viewPhoto(id){try{const file=await fetchPhoto(id);if(!file){alert('No locally stored photo for this invoice.');return}const url=URL.createObjectURL(file);const w=window.open(url,'_blank');if(!w){const a=document.createElement('a');a.href=url;a.download='invoice-photo';a.click()}setTimeout(()=>URL.revokeObjectURL(url),60000)}catch(e){alert('Photo unavailable: '+e.message)}}
+async function saveInvoice(){const supplier=$('supplier').value.trim();if(!supplier){alert('Enter supplier name.');return}const clean=items.filter(x=>x.name.trim()&&x.qty>0&&Number.isFinite(x.cost)&&x.cost>=0&&Number.isFinite(x.pct)&&x.pct>=0&&Number.isFinite(sale(x.cost,x.pct,$('method').value)));if(!clean.length){alert('Add at least one valid product.');return}const number=$('invoiceNumber').value.trim();if(number&&invoices.some(x=>x.id!==currentId&&normalize(x.supplier)===normalize(supplier)&&normalize(x.number)===normalize(number))){alert('This supplier already has an invoice with this number.');return}if(items.some(x=>!x.name.trim()||!(Number(x.qty)>0)||!(Number(x.cost)>=0)||!Number.isFinite(sale(x.cost,x.pct,$('method').value)))){alert('Correct invalid product rows before saving.');return}if(!confirm('Have you verified OCR product names, unit costs, quantities and pack sizes?'))return;const inv={id:currentId||uid(),supplier,number,date:$('invdate').value||localDate(),method:$('method').value,items:clean.map(x=>({...x}))};const i=invoices.findIndex(x=>x.id===inv.id),prior=invoices.slice();
+ if(currentImage){try{await storePhoto(inv.id,currentImage)}catch(e){if(!confirm('Photo could not be saved. Save product data without the photo?'))return;}}
+ if(i>=0)invoices[i]=inv;else invoices.push(inv);
+ if(persist()){currentId=inv.id;clearDraft();alert(currentImage?'Invoice saved. Verify the photo under Saved.':'Invoice saved successfully.')}else{invoices=prior;alert('Invoice was not saved. Export a backup and check browser storage.')}}
+
+function renderSaved(){if(!invoices.length){$('savedList').innerHTML='<p class="note">No invoices saved yet.</p>';return}$('savedList').innerHTML=invoices.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(x=>`<div class="card"><b>${esc(x.supplier)}</b><p class="note">${esc(x.date)} · ${esc(x.number||'No invoice #')} · ${x.items.length} products</p><div class="actions"><button onclick="openInvoice('${esc(x.id)}')">Open / Edit</button><button class="secondary" onclick="viewPhoto('${esc(x.id)}')">View Photo</button><button class="danger" onclick="deleteInvoice('${esc(x.id)}')">Delete</button></div></div>`).join('')}
+function openInvoice(id){if(dirty&&!confirm('Discard unsaved changes and open another invoice?'))return;const x=invoices.find(a=>a.id===id);if(!x)return;photoLoadToken++;const token=photoLoadToken;currentId=id;items=x.items.map(a=>({...a}));$('supplier').value=x.supplier;$('invdate').value=x.date;$('invoiceNumber').value=x.number||'';$('method').value='markup';currentImage=null;$('preview').classList.add('hide');fetchPhoto(id).then(f=>{if(token!==photoLoadToken||currentId!==id)return;if(f){currentImage=f;previewFile(f,'preview');$('status').textContent='Saved invoice and photo loaded. You may run OCR again.'}}).catch(()=>{});clearDraft();$('status').textContent='Saved invoice loaded. Edit and tap Save Invoice.';renderRows();tab('scan')}
+async function deleteInvoice(id){if(!confirm('Delete this invoice?'))return;const prior=invoices.slice();invoices=invoices.filter(x=>x.id!==id);if(!persist()){invoices=prior;return}try{await removePhoto(id)}catch(e){alert('Invoice deleted, but its photo could not be removed.')}renderSaved()}
+const normalize=s=>String(s||'').toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g,' ').trim();
+function renderSelects(){const opts='<option value="">Select invoice</option>'+invoices.map(x=>`<option value="${esc(x.id)}">${esc(x.supplier)} — ${esc(x.date)}</option>`).join('');let a=$('oldInv').value,b=$('newInv').value;$('oldInv').innerHTML=opts;$('newInv').innerHTML=opts;$('oldInv').value=a;$('newInv').value=b;compare()}
+function comparisonRows(a,b,target,summary,withPct,pricingMethod='markup'){
+ activeComparisonTarget=target;
+ const group=list=>{const out=[];for(const it of list){const name=String(it.name||'').trim(),qty=Number(it.qty),cost=Number(it.cost);if(!name||!(qty>0)||!Number.isFinite(cost)||cost<0)continue;const barcode=String(it.barcode||'').trim(),pack=normalize(it.pack||'');const key=barcode?'B:'+barcode+':'+pack:'N:'+normalize(name)+':'+pack;let r=out.find(x=>x.key===key);if(!r){r={key,name,barcode,pack,qty:0,total:0,pct:it.pct};out.push(r)}r.qty+=qty;r.total+=qty*cost}out.forEach(x=>x.cost=x.total/x.qty);return out};
+ const old=group(a),newer=group(b),used=new Set(),paired=[],unmatchedNew=[];
+ const canon=v=>normalize(v).replace(/\b(coca cola|coke)\b/g,'coke').replace(/\b(pepsi cola)\b/g,'pepsi').replace(/\b(oz|ounce|ounces)\b/g,'oz').replace(/\b(ct|count|pcs|pieces)\b/g,'ct').replace(/\s+/g,' ').trim();
+ const tokens=v=>canon(v).split(' ').filter(Boolean);
+ const aliases=loadMatchAliases();const aliasKey=(x,y)=>matchAliasKey(x.name,y.name,x.pack,y.pack,x.barcode,y.barcode);
+ const score=(x,y)=>{if(x.barcode&&y.barcode&&x.barcode!==y.barcode)return 0;if(x.barcode&&y.barcode&&x.barcode===y.barcode)return x.pack===y.pack?1:0;if(x.pack!==y.pack && (x.pack||y.pack))return 0;if(Boolean(x.barcode)!==Boolean(y.barcode)&&aliases[aliasKey(x,y)]!==true)return 0;if(aliases[aliasKey(x,y)]===false)return 0;if(aliases[aliasKey(x,y)]===true)return 1;const aa=canon(x.name),bb=canon(y.name);if(aa===bb)return 1;const A=tokens(x.name),B=tokens(y.name);if(!A.length||!B.length)return 0;const common=A.filter(t=>B.includes(t)).length;if(A.length===1&&B.length===1&&aa!==bb)return 0;const j=common/Math.max(1,new Set([...A,...B]).size);const edit=(u,v)=>{let prev=Array.from({length:v.length+1},(_,i)=>i);for(let i=1;i<=u.length;i++){const cur=[i];for(let k=1;k<=v.length;k++)cur[k]=Math.min(cur[k-1]+1,prev[k]+1,prev[k-1]+Number(u[i-1]!==v[k-1]));prev=cur}return prev[v.length]};const lev=1-edit(aa,bb)/Math.max(aa.length,bb.length,1);return Math.max(j,lev*.93)};
+ // First match exact barcodes/names; then globally rank candidate pairs to prevent duplicate matches.
+ const candidates=[];newer.forEach((n,ni)=>old.forEach((o,oi)=>{const sc=score(n,o);if(sc>=.74)candidates.push({ni,oi,sc})}));candidates.sort((x,y)=>y.sc-x.sc);const matchedNew=new Set();for(const c of candidates){if(matchedNew.has(c.ni)||used.has(c.oi))continue;const x=old[c.oi],y=newer[c.ni],approved=aliases[aliasKey(x,y)]===true;/* Do not count fuzzy matches as price changes until confirmed. */if(c.sc<.999&&!approved)continue;paired.push({x,y,score:c.sc,confirmed:approved});used.add(c.oi);matchedNew.add(c.ni)}const suggestions=[];const suggestedNew=new Set(),suggestedOld=new Set();for(const c of candidates){if(c.sc>=.999||matchedNew.has(c.ni)||used.has(c.oi)||suggestedNew.has(c.ni)||suggestedOld.has(c.oi))continue;const x=old[c.oi],y=newer[c.ni];if(aliases[aliasKey(x,y)]===false)continue;suggestions.push({oldName:x.name,name:y.name,oldPack:x.pack,newPack:y.pack,oldBarcode:x.barcode,newBarcode:y.barcode,confidence:c.sc});suggestedNew.add(c.ni);suggestedOld.add(c.oi)}
+ newer.forEach((y,i)=>{if(!matchedNew.has(i))unmatchedNew.push(y)});
+ const missing=old.filter((_,i)=>!used.has(i));let up=0,down=0,same=0;
+
+ const records=[];
+ for(const {x,y,score:confidence,confirmed} of paired){const d=y.cost-x.cost;const status=d>.005?'up':d<-.005?'down':'same';if(status==='up')up++;else if(status==='down')down++;else same++;records.push({name:y.name,oldName:x.name,oldBarcode:x.barcode||'',newBarcode:y.barcode||'',oldPack:x.pack||'',newPack:y.pack||'',barcode:y.barcode||x.barcode||'',oldCost:x.cost,newCost:y.cost,d,pct:x.cost?d/x.cost*100:null,status,confidence,confirmed})}
+ for(const y of unmatchedNew)records.push({name:y.name,barcode:y.barcode||'',oldCost:null,newCost:y.cost,status:'new',d:null,pct:null});
+ for(const x of missing)records.push({name:x.name,barcode:x.barcode||'',oldCost:x.cost,newCost:null,status:'missing',d:null,pct:null});
+ compareData[target]={records,suggestions,counts:{matched:paired.length,up,down,same,newOnly:unmatchedNew.length,oldOnly:missing.length}};
+ refreshComparisonViews();
+}
+
+const MATCH_ALIASES_KEY='ipm_confirmed_name_matches_v1';
+function loadMatchAliases(){try{const x=JSON.parse(scopedStorage.getItem(MATCH_ALIASES_KEY)||'{}');return x&&typeof x==='object'&&!Array.isArray(x)?x:{}}catch(e){return {}}}
+function matchAliasKey(a,b,packA='',packB='',barcodeA='',barcodeB=''){const norm=v=>normalize(v).replace(/\b(coca cola|coke)\b/g,'coke').replace(/\b(pepsi cola)\b/g,'pepsi').replace(/\s+/g,' ').trim();return [norm(a)+'|'+normalize(packA)+'|'+String(barcodeA||''),norm(b)+'|'+normalize(packB)+'|'+String(barcodeB||'')].sort().join('||')}
+function resolveMatch(oldName,newName,accepted,oldPack='',newPack='',oldBarcode='',newBarcode=''){const aliases=loadMatchAliases();aliases[matchAliasKey(oldName,newName,oldPack,newPack,oldBarcode,newBarcode)]=accepted;try{scopedStorage.setItem(MATCH_ALIASES_KEY,JSON.stringify(aliases))}catch(e){alert('Could not save name confirmation: '+e.message);return}if(compareData.directRows)compareReviewed();if($('oldInv').value&&$('newInv').value)compare()}
+function renderMatchReview(dataset){const panel=$('matchReviewPanel');if(!panel)return;const uncertain=dataset.suggestions||[];panel.replaceChildren();if(!uncertain.length){panel.textContent='Name matching: no uncertain pairs in this comparison.';return}const title=document.createElement('b');title.textContent='Unconfirmed suggestions — not counted as matched ('+uncertain.length+')';panel.append(title);for(const r of uncertain){const row=document.createElement('div');row.className='match-review';const desc=document.createElement('div');desc.textContent='Older: '+r.oldName+' → Newer: '+r.name;row.append(desc);for(const [label,accepted] of [['Confirm same product',true],['Reject match',false]]){const b=document.createElement('button');b.className=accepted?'':'secondary';b.textContent=label;b.addEventListener('click',()=>resolveMatch(r.oldName,r.name,accepted,r.oldPack,r.newPack,r.oldBarcode,r.newBarcode));row.append(b)}panel.append(row)}}
+
+const compareData={directRows:null,compareRows:null};
+let activeComparisonTarget='directRows';
+function refreshComparisonViews(){for(const target of ['directRows','compareRows'])renderComparisonView(target)}
+function renderComparisonView(target){const dataset=compareData[target];if(!dataset)return;const filter=$('compareFilter')?.value||'all',term=normalize($('compareSearch')?.value||''),sort=$('compareSort')?.value||'increase',pct=Number($('compareProfitPct')?.value),method='markup';const validPct=Number.isFinite(pct)&&pct>=0&&(method==='markup'||pct<100);const arr=dataset.records.filter(r=>(filter==='all'||r.status===filter||(filter==='unmatched'&&['new','missing'].includes(r.status)))&&(!term||normalize(r.name+' '+(r.oldName||'')+' '+r.barcode).includes(term)));
+ const byName=(a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true,sensitivity:'base'});
+ arr.sort((a,b)=>{if(['new','missing'].includes(a.status)&&!['new','missing'].includes(b.status))return 1;if(['new','missing'].includes(b.status)&&!['new','missing'].includes(a.status))return -1;if(sort==='name')return byName(a,b);const av=sort==='percent'?(a.pct??-Infinity):(a.d??-Infinity),bv=sort==='percent'?(b.pct??-Infinity):(b.d??-Infinity);return bv-av||byName(a,b)});
+ $(target).innerHTML=arr.map(r=>{const status=r.status==='up'?'Increased':r.status==='down'?'Decreased':r.status==='same'?'Unchanged':r.status==='new'?'NEW':'MISSING',cls=r.status==='up'?'positive':r.status==='down'?'negative':'unchanged';const difference=r.d===null?'—':`${r.d>0?'+':''}${money(Math.abs(r.d)*(r.d<0?-1:1))} (${r.pct===null?'N/A':r.pct.toFixed(1)+'%'})`;const suggested=r.newCost===null?'—':!validPct?'Check profit %':money(method==='margin'?r.newCost/(1-pct/100):r.newCost*(1+pct/100));const label=r.status==='new'?'NEW · Not in older invoice':r.status==='missing'?'MISSING · Not in newer invoice':status+(r.confidence<.9&&!r.confirmed?' · Verify match':'');const alertPct=Number($('priceAlertPct').value);const isAlert=r.status==='up'&&Number.isFinite(alertPct)&&alertPct>=0&&r.pct>=alertPct;const stateClass=r.status==='new'?'compare-new':r.status==='missing'?'compare-missing':cls;return `<tr><td>${esc(r.name)}${r.oldName&&normalize(r.oldName)!==normalize(r.name)?'<small> (matched: '+esc(r.oldName)+'; verify)</small>':''}${r.barcode?'<small> '+esc(r.barcode)+'</small>':''}</td><td>${r.oldCost===null?'Not available':money(r.oldCost)}</td><td>${r.newCost===null?'Not available':money(r.newCost)}</td><td class="${cls}">${difference}</td><td class="${stateClass}">${esc(label)}${isAlert?'<div class="compare-alert">⚠ Price alert: +'+r.pct.toFixed(1)+'%</div>':''}</td><td class="compare-price">${suggested}</td></tr>`}).join('');
+ if(target==='directRows'||!compareData.directRows)renderMatchReview(dataset);
+ const c=dataset.counts;$(target==='directRows'?'directSummary':'compareSummary').textContent=`Matched: ${c.matched} · Increased: ${c.up} · Decreased: ${c.down} · Unchanged: ${c.same} · New only: ${c.newOnly} · Old only: ${c.oldOnly} · Showing: ${arr.length}. Unmatched products remain last. Suggested prices are estimates; check OCR and pack sizes.`;
+}
+function clearComparison(){activeComparisonTarget='directRows';if(!confirm('Clear both comparison photos, extracted text and results? Saved invoices will remain unchanged.'))return;comparisonFiles={old:[],new:[]};for(const id of ['compareOldText','compareNewText','compareOldRaw','compareNewRaw','compareOldFile','compareNewFile','compareOldFileFiles','compareNewFileFiles','compareOldAdd','compareNewAdd','compareOldCamera','compareNewCamera']){const el=$(id);if(el)el.value=''}for(const id of ['compareOldPreview','compareNewPreview']){$(id).classList.add('hide');$(id).removeAttribute('src')}for(const id of ['compareOldStatus','compareNewStatus'])$(id).textContent='No image selected';renderComparePhotoList('old');renderComparePhotoList('new');compareData.directRows=null;$('directRows').innerHTML='';$('directSummary').textContent='';$('compareOCRStatus').textContent='Select at least one photo for each week.'}
+const COMPARISON_ARCHIVE_KEY='ipm_comparison_archive_v2';
+function comparisonArchive(){try{const a=JSON.parse(scopedStorage.getItem(COMPARISON_ARCHIVE_KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+function renderComparisonArchive(){const box=$('comparisonArchive');if(!box)return;const a=comparisonArchive();box.innerHTML=a.length?'<b>Saved comparisons ('+a.length+')</b>'+a.slice().reverse().map(x=>'<div class="actions"><span class="note">'+esc(x.supplier||'Unknown supplier')+' · '+esc(x.date||'')+' · '+esc(String(x.oldCount))+'/'+esc(String(x.newCount))+' items</span><button class="secondary smallbtn" onclick="loadComparisonById(\''+esc(x.id)+'\')">Load</button><button class="danger smallbtn" onclick="deleteComparison(\''+esc(x.id)+'\')">Delete</button></div>').join(''):'No comparisons saved yet.'}
+function saveComparison(){const old=$('compareOldText').value,newer=$('compareNewText').value;const a=parseReviewed(old),b=parseReviewed(newer);if(!a.length||!b.length){alert('Extract or enter products for both weeks first.');return}try{const archive=comparisonArchive();archive.push({id:uid(),supplier:$('compareSupplier').value.trim(),date:$('compareDate').value||localDate(),old,newer,oldCount:a.length,newCount:b.length});scopedStorage.setItem(COMPARISON_ARCHIVE_KEY,JSON.stringify(archive));renderComparisonArchive();alert('Comparison saved locally. Photos are not included. Export backups regularly.')}catch(e){alert('Could not save comparison: '+e.message)}}
+function loadComparisonById(id){const d=comparisonArchive().find(x=>x.id===id);if(!d)return;if(!confirm('Replace current comparison lists with saved lists?'))return;$('compareOldText').value=d.old;$('compareNewText').value=d.newer;$('compareSupplier').value=d.supplier||'';$('compareDate').value=d.date||localDate();$('compareReview').open=true;compareReviewed();$('compareOCRStatus').textContent='Loaded comparison from '+d.date+' (photos not stored)'}
+function loadComparison(){const a=comparisonArchive();if(!a.length){alert('No saved comparisons found.');return}loadComparisonById(a[a.length-1].id)}
+function deleteComparison(id){if(!confirm('Delete this saved comparison?'))return;const a=comparisonArchive().filter(x=>x.id!==id);scopedStorage.setItem(COMPARISON_ARCHIVE_KEY,JSON.stringify(a));renderComparisonArchive()}
+function printComparison(){const savedFilter=$('compareFilter').value,savedSearch=$('compareSearch').value;$('compareFilter').value='all';$('compareSearch').value='';refreshComparisonViews();const directRows=$('directRows').innerHTML;const savedRows=$('compareRows').innerHTML;const useDirect=activeComparisonTarget==='directRows';const rows=useDirect?directRows:savedRows;$('compareFilter').value=savedFilter;$('compareSearch').value=savedSearch;refreshComparisonViews();if(!rows){alert('Compare invoices first.');return}const table=useDirect?'direct':'saved';const summary=$(table==='direct'?'directSummary':'compareSummary').textContent;const title='Invoice Price Comparison (all products)';const html='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>'+title+'</title><style>body{font:14px Arial;padding:24px;color:#111}table{border-collapse:collapse;width:100%}td,th{border:1px solid #aaa;padding:7px;text-align:left}th{background:#eee}small{font-size:10px}h1{font-size:20px}p{white-space:pre-wrap}td.positive{color:#c90020;font-weight:bold}td.negative{color:#087a3a;font-weight:bold}td.unchanged{color:#111;font-weight:normal}@media print{button{display:none}}.picker-title{display:block;margin-top:10px;font-size:13px;color:#c8d5e8;font-weight:650}.native-photo-picker{touch-action:manipulation} </style></head><body><h1>'+title+'</h1><p>Supplier: '+esc($('compareSupplier').value||'Not specified')+' · Date: '+esc($('compareDate').value||localDate())+'</p><p>'+esc(summary)+'</p><table><thead><tr><th>Product</th><th>Old cost</th><th>New cost</th><th>Difference</th><th>Status</th><th>Suggested Sale</th></tr></thead><tbody>'+rows+'</tbody></table><p>Verify OCR and unit/pack sizes before using prices.</p><button onclick="window.print()">Print / Save as PDF</button></body></html>';const blob=new Blob([html],{type:'text/html'}),url=URL.createObjectURL(blob);const w=window.open(url,'_blank');if(!w){download(html,'text/html','invoice-comparison-print.html');alert('Pop-up blocked. Open the downloaded print file in Safari and use Share → Print → Save as PDF.')}else{w.focus()}setTimeout(()=>URL.revokeObjectURL(url),120000)}
+function compare(){activeComparisonTarget='compareRows';const a=invoices.find(x=>x.id===$('oldInv').value),b=invoices.find(x=>x.id===$('newInv').value);compareData.compareRows=null;$('compareRows').innerHTML='';$('compareSummary').textContent='Select two saved invoices.';if(!a||!b)return;if(a.id===b.id){$('compareSummary').textContent='Choose two different invoices.';return}if(normalize(a.supplier)!==normalize(b.supplier)){$('compareSummary').textContent='Supplier names differ. Choose invoices from the same supplier.';return}if(a.date&&b.date&&a.date>b.date){$('compareSummary').textContent='The older invoice date is after the newer invoice date. Swap the selections.';$('compareRows').innerHTML='';return}comparisonRows(a.items,b.items,'compareRows','compareSummary',true,b.method||'markup')}
+function renderComparePhotoList(which){
+ const prefix=which==='old'?'compareOld':'compareNew',list=comparisonFiles[which]||[];
+ const box=$(prefix+'PhotoList');if(!box)return;
+ box.replaceChildren();
+ list.forEach((file,index)=>{
+  const line=document.createElement('div');line.className='actions';
+  const name=document.createElement('span');name.textContent=(index+1)+'. '+file.name;line.appendChild(name);
+  for(const [label,shift] of [['↑',-1],['↓',1]]){
+   const button=document.createElement('button');button.type='button';button.className='secondary';button.textContent=label;button.disabled=index+shift<0||index+shift>=list.length;
+   button.addEventListener('click',()=>{[list[index],list[index+shift]]=[list[index+shift],list[index]];renderComparePhotoList(which);});line.appendChild(button);
+  }
+  const remove=document.createElement('button');remove.type='button';remove.className='secondary';remove.textContent='Remove';remove.addEventListener('click',()=>{list.splice(index,1);renderComparePhotoList(which);});line.appendChild(remove);box.appendChild(line);
+ });
+ $(prefix+'Status').textContent=list.length+' photo(s) selected — read from top to bottom in the order shown.';
+ const preview=$(prefix+'Preview');if(!list.length){preview.classList.add('hide');preview.removeAttribute('src');}
+ else previewFile(list[0],prefix+'Preview');
+ $('compareOCRStatus').textContent='Week 1: '+comparisonFiles.old.length+' photo(s); Week 2: '+comparisonFiles.new.length+' photo(s).';
+}
+function setCompareFiles(which,files,append=false){
+ const valid=Array.from(files||[]).filter(file=>file&&(file.type.startsWith('image/')||/\.(heic|heif)$/i.test(file.name)));
+ if(!valid.length){alert('Select one or more images.');return}
+ if(append)comparisonFiles[which].push(...valid);else comparisonFiles[which]=valid;
+ compareData.directRows=null;$('directRows').innerHTML='';$('directSummary').textContent='';
+ $(which==='old'?'compareOldText':'compareNewText').value='';$(which==='old'?'compareOldRaw':'compareNewRaw').value='';
+ renderComparePhotoList(which);
+}
+[['compareOldFile','old',false],['compareOldFileFiles','old',false],['compareOldCamera','old',false],['compareOldAdd','old',true],['compareNewFile','new',false],['compareNewFileFiles','new',false],['compareNewCamera','new',false],['compareNewAdd','new',true]].forEach(([id,which,append])=>$(id).addEventListener('change',e=>{setCompareFiles(which,e.target.files,append);e.target.value=''}));
+function mergePhotoOCR(chunks){
+ // Remove only a repeated overlap at adjacent photo boundaries; never globally deduplicate products.
+ let combined=[];
+ for(const chunk of chunks){
+  const lines=String(chunk||'').split(/\r?\n/).filter(x=>x.trim());
+  const norm=x=>x.toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g,' ').trim();
+  let overlap=0;const limit=Math.min(8,combined.length,lines.length);
+  for(let n=1;n<=limit;n++){
+   if(combined.slice(-n).every((x,i)=>norm(x)===norm(lines[i])) && lines.slice(0,n).every(x=>norm(x).length>=3))overlap=n;
+  }
+  combined.push(...lines.slice(overlap));
+ }
+ return combined.join('\n');
+}
+function compareLineText(list){return list.map(x=>[x.name,x.qty,x.cost,x.barcode||'',x.pack||''].join('\t')).join('\n')}
+function parseReviewed(text){const rows=[];for(const line of text.split(/\r?\n/)){
+ if(!line.trim())continue;
+ const tab=line.split('\t').map(x=>x.trim());
+ if(tab.length>=3){const qty=Number(tab[1]),cost=Number(tab[2].replace(/[$,]/g,''));if(tab[0]&&Number.isFinite(qty)&&qty>0&&Number.isFinite(cost)&&cost>=0){rows.push({name:tab[0],qty,cost,barcode:tab[3]||'',pack:tab[4]||''});continue}}
+ const p=line.split(/[,;]/).map(x=>x.trim());if(p.length>=3){const cost=Number(p.pop().replace(/[$,]/g,'')),qty=Number(p.pop()),name=p.join(', ');if(name&&Number.isFinite(cost)&&cost>=0&&qty>0){rows.push({name,qty,cost});continue}}
+ rows.push(...parseOCR(line));
+}return rows}
+async function extractBothCompare(){
+ if(!comparisonFiles.old.length||!comparisonFiles.new.length){$('compareOCRStatus').textContent='Select at least ONE photo for EACH week first.';return}
+ const btn=$('compareExtract');btn.disabled=true;
+ try{
+  for(const which of ['old','new']){
+   const label=which==='old'?'Week 1':'Week 2',files=comparisonFiles[which],chunks=[];
+   for(let i=0;i<files.length;i++){
+    $('compareOCRStatus').textContent='Reading '+label+' — photo '+(i+1)+' of '+files.length+'…';
+    chunks.push(await recognize(files[i],'compareOCRStatus',label+' photo '+(i+1)+'/'+files.length));
+   }
+   const raw=mergePhotoOCR(chunks),parsed=parseOCR(raw),unmatchedCount=parseOCR.unmatched.length;
+   $(which==='old'?'compareOldRaw':'compareNewRaw').value=raw;
+   $(which==='old'?'compareOldText':'compareNewText').value=compareLineText(parsed);
+   $(which==='old'?'compareOldStatus':'compareNewStatus').textContent=files.length+' photos; '+parsed.length+' products; '+unmatchedCount+' unparsed lines. Verify photo boundaries and all unit prices.';
+  }
+  $('compareReview').open=true;
+  $('compareOCRStatus').textContent='All photos processed in order. Review products and original OCR text, especially at photo boundaries, before trusting price changes.';
+  compareReviewed();
+ }catch(e){$('compareOCRStatus').textContent='OCR failed: '+e.message+' — Manual comparison remains available.';$('compareReview').open=true}
+ finally{btn.disabled=false}
+}
+function compareReviewed(){activeComparisonTarget='directRows';const a=parseReviewed($('compareOldText').value),b=parseReviewed($('compareNewText').value);if(!a.length||!b.length){$('directSummary').textContent='Enter valid products for BOTH weeks.';$('directRows').innerHTML='';return}comparisonRows(a,b,'directRows','directSummary',false)}
+function sendToProfit(i){
+ const r=items[i];if(!r)return;
+ // Scan records unit purchase costs; do not confuse invoice quantity with units per box.
+ $('calcCost').value=Number.isFinite(Number(r.cost))?String(r.cost):'';
+ $('calcUnits').value='1';
+ $('calcPct').value=Number.isFinite(Number(r.pct))?String(r.pct):'30';
+ $('calcMethod').value=$('method').value;
+ $('profitSelected').textContent='From Scan: '+(r.name||'Unnamed product')+' — unit cost imported. Units per Box is set to 1; enter the actual pack quantity and box cost if needed.';
+ tab('profit');calculate();window.scrollTo({top:0,behavior:'smooth'});
+}
+function calculate(){
+ const ct=$('calcCost').value,ut=$('calcUnits').value,pt=$('calcPct').value;
+ const c=Number(ct),u=Number(ut),p=Number(pt),m=$('calcMethod').value;
+ const baseValid=ct!==''&&ut!==''&&Number.isFinite(c)&&c>=0&&Number.isInteger(u)&&u>0;
+ const pctValid=pt!==''&&Number.isFinite(p)&&p>=0&&(m!=='margin'||p<100);
+ const valid=baseValid&&pctValid;
+ let unit=NaN;
+ if(valid){
+  {
+   unit=sale(c,p,m)/u;
+   const mode=$('calcRounding').value;
+   if(mode==='05')unit=Math.ceil(unit*20-1e-9)/20;
+   else if(mode==='10')unit=Math.ceil(unit*10-1e-9)/10;
+   else if(mode==='99')unit=Math.max(0,Math.ceil(unit-0.99-1e-9)+0.99);
+   else unit=Math.round((unit+Number.EPSILON)*100)/100;
+  }
+ }
+ const box=unit*u,gain=box-c,unitCost=c/u,unitGain=unit-unitCost;
+ const actual= c>0?gain/c*100:NaN;
+ $('calcUnitCost').textContent=baseValid?money(unitCost):'—';
+ $('calcSale').textContent=valid?money(box):'—';
+ $('calcUnitSale').textContent=valid?money(unit):'—';
+ $('calcGain').textContent=valid?money(gain):'—';
+ $('calcUnitGain').textContent=valid?money(unitGain):'—';
+ $('calcActualPct').textContent=valid&&Number.isFinite(actual)?actual.toFixed(2)+'%':'—';
+ $('calcLossWarning').textContent=valid&&gain<0?'⚠ Warning: Selling below cost. Loss per box: '+money(-gain):'';
+ $('calcLossWarning').style.color=valid&&gain<0?'#ff6b6b':'';
+ $('calcHint').textContent=!valid?'Enter a valid box cost, positive whole-number units, and profit percentage.':'Selling prices are calculated automatically from Profit %. Rounding is applied to the unit selling price; box selling price equals unit price × units. Actual Profit % reflects rounding.';
+}
+
+function download(text,type,name){const url=URL.createObjectURL(new Blob([text],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)}
+function exportCSV(){const rows=[['Supplier','Invoice Date','Product','Quantity','Unit Cost','Profit Percent','Selling Price']];for(const inv of invoices)for(const it of inv.items)rows.push([inv.supplier,inv.date,it.name,it.qty,it.cost,it.pct,sale(it.cost,it.pct,inv.method||'markup')]);if(rows.length===1){alert('Save an invoice first.');return}download('\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n'),'text/csv;charset=utf-8','invoice-products.csv')}
+function exportData(){download(JSON.stringify({app:'Invoice Profit Manager',version:3,invoices,comparisons:comparisonArchive(),nameMatches:loadMatchAliases()},null,2),'application/json','invoice-profit-backup-'+localDate()+'.json')}
+function blobToDataURL(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(Error('Photo conversion failed'));r.readAsDataURL(blob)})}
+async function exportFullBackup(){try{const photos={};let totalBytes=0;for(const inv of invoices){const f=await fetchPhoto(inv.id).catch(()=>null);if(f){totalBytes+=f.size;if(totalBytes>MAX_BACKUP_BYTES)throw Error('Photos exceed 30 MB. Export a normal backup or reduce the photo sizes.');photos[inv.id]=await blobToDataURL(f)}}download(JSON.stringify({app:'Invoice Profit Manager',version:3,invoices,photos,comparisons:comparisonArchive(),nameMatches:loadMatchAliases()}),'application/json','invoice-full-backup-'+localDate()+'.json');alert('Backup created. Keep the file safe.')}catch(e){alert('Full backup failed: '+e.message+'; use the normal JSON backup instead.')}}
+function dataURLToBlob(value){if(typeof value!=='string'||!/^data:image\/(png|jpeg|webp|heic|heif);base64,/i.test(value))throw Error('Unsupported photo');const parts=value.split(','),bytes=atob(parts[1]),out=new Uint8Array(bytes.length);for(let i=0;i<bytes.length;i++)out[i]=bytes.charCodeAt(i);return new Blob([out],{type:parts[0].slice(5).split(';')[0]})}
+
+$('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;
+ try{
+  if(f.size>MAX_BACKUP_BYTES*1.5)throw Error('Backup is too large for safe import on this device (45 MB limit).');
+  const data=JSON.parse(await f.text());
+  if(!Array.isArray(data.invoices)||data.invoices.length>10000||!data.invoices.every(x=>x&&typeof x.id==='string'&&x.id.length<120&&typeof x.supplier==='string'&&x.supplier.length<250&&typeof x.date==='string'&&['markup','margin'].includes(x.method||'markup')&&Array.isArray(x.items)&&x.items.length<10000&&x.items.every(r=>r&&typeof r.name==='string'&&r.name.length<500&&(r.barcode===undefined||typeof r.barcode==='string'&&r.barcode.length<100)&&(r.pack===undefined||typeof r.pack==='string'&&r.pack.length<100)&&Number.isFinite(r.qty)&&r.qty>0&&Number.isFinite(r.cost)&&r.cost>=0&&Number.isFinite(r.pct)&&r.pct>=0&&Number.isFinite(sale(r.cost,r.pct,x.method||'markup')))))throw Error('Invalid backup contents');
+  const ids=data.invoices.map(x=>x.id);if(new Set(ids).size!==ids.length)throw Error('Duplicate invoice IDs in backup');
+  const photos=new Map();if(data.photos!=null){if(typeof data.photos!=='object'||Array.isArray(data.photos))throw Error('Invalid photo records');let total=0;for(const inv of data.invoices){if(Object.prototype.hasOwnProperty.call(data.photos,inv.id)){const raw=data.photos[inv.id];if(typeof raw!=='string'||raw.length>MAX_BACKUP_BYTES*1.5)throw Error('Photo too large');const blob=dataURLToBlob(raw);total+=blob.size;if(total>MAX_BACKUP_BYTES)throw Error('Photos exceed 30 MB');photos.set(inv.id,blob)}}}
+  if(data.comparisons!==undefined&&(!Array.isArray(data.comparisons)||data.comparisons.length>10000||!data.comparisons.every(x=>x&&typeof x.id==='string'&&typeof x.old==='string'&&typeof x.newer==='string'&&x.old.length<1000000&&x.newer.length<1000000)))throw Error('Invalid saved comparisons');
+  if(data.nameMatches!==undefined&&(!data.nameMatches||typeof data.nameMatches!=='object'||Array.isArray(data.nameMatches)||Object.keys(data.nameMatches).length>10000||!Object.entries(data.nameMatches).every(([k,v])=>k.length<500&&typeof v==='boolean')))throw Error('Invalid name matches');
+  if(!confirm('Replace all saved invoices with this backup? A normal backup does not include photos; old photos will be removed. Export a full backup first if needed.'))return;
+  const priorComparisons=scopedStorage.getItem(COMPARISON_ARCHIVE_KEY),priorAliases=scopedStorage.getItem(MATCH_ALIASES_KEY);
+  const prior=invoices.slice(),previousPhotos=new Map();for(const inv of prior){try{const blob=await fetchPhoto(inv.id);if(blob)previousPhotos.set(inv.id,blob)}catch(e){}}
+  try{
+   for(const inv of prior){await removePhoto(inv.id)}
+   for(const [id,blob] of photos){await storePhoto(id,blob)}
+   invoices=data.invoices;if(!persist())throw Error('Could not save imported invoices');if(data.comparisons!==undefined)scopedStorage.setItem(COMPARISON_ARCHIVE_KEY,JSON.stringify(data.comparisons));if(data.nameMatches!==undefined)scopedStorage.setItem(MATCH_ALIASES_KEY,JSON.stringify(data.nameMatches));renderComparisonArchive();
+   clearDraft();renderSaved();alert('Backup imported. Photos restored: '+photos.size+'.');
+  }catch(err){invoices=prior;persist();if(priorComparisons===null)scopedStorage.removeItem(COMPARISON_ARCHIVE_KEY);else scopedStorage.setItem(COMPARISON_ARCHIVE_KEY,priorComparisons);if(priorAliases===null)scopedStorage.removeItem(MATCH_ALIASES_KEY);else scopedStorage.setItem(MATCH_ALIASES_KEY,priorAliases);renderComparisonArchive();try{for(const inv of data.invoices)await removePhoto(inv.id);for(const [id,blob] of previousPhotos)await storePhoto(id,blob)}catch(restoreErr){alert('Import failed and photo rollback was incomplete. Restore from your original full backup.')}throw err}
+ }catch(err){alert('Import failed: '+err.message)}finally{e.target.value=''}
+});
+
+/* Tabs already use their existing onclick handlers; avoid duplicate navigation. */
+window.addEventListener('error',e=>{if($('status'))$('status').textContent='App error: '+e.message});
+tab('scan');load();$('invdate').value=localDate();$('compareDate').value=localDate();renderComparisonArchive();renderRows();calculate();restoreDraft();['supplier','invoiceNumber','invdate','method','defaultMarkup'].forEach(id=>$(id).addEventListener('change',markDirty));window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+
+/* Quality improvements: non-destructive OCR review, tests, and recovery drafts. */
+const IPM_WORK_DRAFT='ipm_work_draft_v1';
+let ipmDraftTimer=null;
+function ipmSaveWorkDraft(){
+ try{
+  const ids=['calcCost','calcUnits','calcPct','calcRounding','compareOldText','compareNewText','compareSupplier','compareDate','compareSearch','compareProfitPct','priceAlertPct'];
+  const fields={};for(const id of ids){const el=document.getElementById(id);if(el)fields[id]=el.value;}
+  scopedStorage.setItem(IPM_WORK_DRAFT,JSON.stringify({version:1,savedAt:Date.now(),fields}));
+  const status=document.getElementById('compareDraftStatus');if(status)status.textContent='Work draft saved locally (text and calculator inputs only).';
+ }catch(err){const status=document.getElementById('compareDraftStatus');if(status)status.textContent='Auto-save unavailable. Export a backup to protect your data.';}
+}
+function ipmQueueDraft(){clearTimeout(ipmDraftTimer);ipmDraftTimer=setTimeout(ipmSaveWorkDraft,350)}
+function ipmRestoreWorkDraft(){
+ try{
+  const draft=JSON.parse(scopedStorage.getItem(IPM_WORK_DRAFT)||'null');
+  if(!draft||draft.version!==1||!draft.fields||typeof draft.fields!=='object')return;
+  const hasData=Object.entries(draft.fields).some(([k,v])=>['compareOldText','compareNewText','calcCost'].includes(k)&&String(v).trim());
+  if(!hasData)return;
+  if(!confirm('Restore your previous unsaved Compare and Profit work?'))return;
+  for(const [id,value] of Object.entries(draft.fields)){
+   const el=document.getElementById(id);if(el&&typeof value==='string')el.value=value;
+  }
+  calculate();const status=document.getElementById('compareDraftStatus');if(status)status.textContent='Previous unsaved work restored. Review before saving.';
+ }catch(err){console.warn('Work draft restore skipped',err)}
+}
+function reviewOCRRows(){
+ const report=document.getElementById('reviewResult');if(!report)return;
+ if(!items.length){report.textContent='No products to review. Extract an invoice or add a product first.';return;}
+ let flagged=0;
+ const body=document.getElementById('rows');
+ for(let i=0;i<items.length;i++){
+  const r=items[i];const issues=[];
+  if(!String(r.name||'').trim())issues.push('missing name');
+  if(!Number.isFinite(Number(r.cost))||Number(r.cost)<=0)issues.push('invalid cost');
+  if(!Number.isInteger(Number(r.qty))||Number(r.qty)<=0)issues.push('invalid quantity');
+  if(!Number.isFinite(Number(r.pct))||Number(r.pct)<0)issues.push('invalid percentage');
+  if(r.ocrWarning)issues.push('OCR uncertainty');
+  const row=body&&body.rows[i];if(row){row.classList.toggle('ocr-flag',issues.length>0);row.title=issues.join(', ')}
+  if(issues.length)flagged++;
+ }
+ report.textContent=flagged?`${flagged} of ${items.length} product rows need review. Highlighted rows may contain uncertain or invalid values.`:`All ${items.length} rows pass basic checks. Still compare names, units and costs against the original invoice.`;
+ if(flagged&&body)body.closest('.tablewrap')?.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function runProfitTests(){
+ const report=document.getElementById('testResult');if(!report)return;
+ const cases=[
+  {c:60,p:30,expected:78},{c:100,p:0,expected:100},{c:100,p:30,expected:130},
+  {c:0,p:30,expected:0},{c:19.99,p:25,expected:24.9875},{c:200,p:150,expected:500},
+  {c:-1,p:30,invalid:true},{c:100,p:-5,invalid:true},{c:NaN,p:20,invalid:true}
+ ];
+ let passed=0;for(const t of cases){const actual=sale(t.c,t.p,'markup');if(t.invalid?!Number.isFinite(actual):Math.abs(actual-t.expected)<1e-8)passed++}
+ const old={cost:document.getElementById('calcCost').value,units:document.getElementById('calcUnits').value,pct:document.getElementById('calcPct').value,round:document.getElementById('calcRounding').value};
+ const casesUI=[{c:'60',u:'12',p:'30',round:'none',expectedUnit:6.5},{c:'60',u:'12',p:'30',round:'05',expectedUnit:6.5},{c:'60',u:'12',p:'30',round:'10',expectedUnit:6.5},{c:'100',u:'10',p:'30',round:'99',expectedUnit:13.99},{c:'50',u:'0',p:'30',round:'none',invalid:true}];
+ try{
+  for(const t of casesUI){document.getElementById('calcCost').value=t.c;document.getElementById('calcUnits').value=t.u;document.getElementById('calcPct').value=t.p;document.getElementById('calcRounding').value=t.round;calculate();
+   const txt=document.getElementById('calcUnitSale').textContent;const actual=Number(txt.replace(/[^0-9.\-]/g,''));if(t.invalid?txt==='—':Math.abs(actual-t.expectedUnit)<0.011)passed++;
+  }
+ }finally{document.getElementById('calcCost').value=old.cost;document.getElementById('calcUnits').value=old.units;document.getElementById('calcPct').value=old.pct;document.getElementById('calcRounding').value=old.round;calculate()}
+ report.textContent=`Calculation checks: ${passed}/${cases.length+casesUI.length} passed. ${passed===cases.length+casesUI.length?'All sample cases passed.':'Some cases failed; do not rely on the results until reviewed.'} These tests do not test camera, OCR, or Safari storage.`;
+}
+(function ipmSetupDraft(){
+ const ids=['calcCost','calcUnits','calcPct','calcRounding','compareOldText','compareNewText','compareSupplier','compareDate','compareSearch','compareProfitPct','priceAlertPct'];
+ for(const id of ids){const el=document.getElementById(id);if(el){el.addEventListener('input',ipmQueueDraft);el.addEventListener('change',ipmQueueDraft)}}
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')ipmSaveWorkDraft()});
+ window.addEventListener('pagehide',ipmSaveWorkDraft);
+ ipmRestoreWorkDraft();
+})();
+
+/* Quality enhancements: supplementary UI only, no replacement of core functions. */
+const IPM_BACKUP_TIME='ipm_last_backup_prompt_v1';
+function ipmAuditScan(){
+ const output=$('ipmScanAudit'),groups=new Map(),bad=[];
+ const trs=Array.from($('rows')?.rows||[]);trs.forEach(r=>r.classList.remove('ipm-duplicate'));
+ items.forEach((r,i)=>{
+  const key=String(r.barcode||'').trim()?'barcode:'+String(r.barcode).trim():'name:'+normalize(r.name||'')+'|'+normalize(r.pack||'');
+  if(!groups.has(key))groups.set(key,[]);groups.get(key).push(i+1);
+  if(!String(r.name||'').trim()||!Number.isFinite(Number(r.cost))||Number(r.cost)<=0||!Number.isInteger(Number(r.qty))||Number(r.qty)<=0||r.ocrWarning)bad.push(i+1);
+ });
+ const repeats=[...groups.values()].filter(g=>g.length>1);
+ repeats.flat().forEach(i=>trs[i-1]?.classList.add('ipm-duplicate'));
+ output.textContent=`${items.length} product rows. ${bad.length} need review${bad.length?' (rows '+bad.join(', ')+')':''}. ${repeats.length} possible duplicate groups${repeats.length?': '+repeats.map(g=>g.join('/')).join('; '):''}. Duplicates are not deleted automatically. Verify the last line against the original photo.`;
+}
+function ipmShowSupplierHistory(){
+ const supplier=normalize($('supplier').value||''),box=$('ipmSupplierHistory');
+ if(!supplier){box.textContent='Enter a supplier name first.';return}
+ const list=invoices.filter(x=>normalize(x.supplier)===supplier).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ box.textContent=list.length?list.map(x=>`${x.date}: ${x.items.length} products (${x.number||'no invoice number'})`).join(' · '):'No saved invoices for this supplier yet.';
+}
+function ipmCurrentDataset(){return compareData?.[activeComparisonTarget]||compareData?.directRows||compareData?.compareRows||null}
+function ipmDashboardRefresh(){
+ const data=ipmCurrentDataset(),r=Array.isArray(data?.records)?data.records:[];
+ const counts={up:0,down:0,same:0,new:0,missing:0};r.forEach(x=>{if(Object.hasOwn(counts,x.status))counts[x.status]++});
+ for(const [id,v] of [['ipmUp',counts.up],['ipmDown',counts.down],['ipmSame',counts.same],['ipmMissing',counts.new+counts.missing]])if($(id))$(id).textContent=data?String(v):'—';
+ const increased=r.filter(x=>x.status==='up').map(x=>({...x,old:Number(x.oldCost??x.old??x.oldPrice),new:Number(x.newCost??x.new??x.newPrice)}));
+ const pricePair=x=>{const candidates=[['oldCost','newCost'],['oldPrice','newPrice'],['old','new'],['oldUnitCost','newUnitCost']];for(const [a,b] of candidates){if(x[a]!=null&&x[b]!=null&&Number.isFinite(Number(x[a]))&&Number.isFinite(Number(x[b])))return [Number(x[a]),Number(x[b])]}return null};
+ const valid=increased.map(x=>({x,pair:pricePair(x)})).filter(v=>v.pair&&v.pair[0]>0).sort((a,b)=>(b.pair[1]/b.pair[0])-(a.pair[1]/a.pair[0]));
+ const threshold=Math.max(0,Number($('ipmAlert')?.value)||0),qty=Math.max(1,Math.floor(Number($('ipmExpectedQty')?.value)||1));
+ const biggest=valid[0];$('ipmBiggest').textContent=biggest?`Largest verified increase: ${biggest.x.name}: +${((biggest.pair[1]/biggest.pair[0]-1)*100).toFixed(1)}%. ${valid.filter(v=>(v.pair[1]/v.pair[0]-1)*100>=threshold).length} price increases exceed the ${threshold}% alert threshold.`:data?'No priced increases found in the available comparison records. Check unmatched items and OCR review.':'Run a comparison to see price changes.';
+ const matched=r.map(x=>pricePair(x)).filter(Boolean);const impact=matched.reduce((n,p)=>n+(p[1]-p[0])*qty,0);
+ $('ipmImpact').textContent=matched.length?`Estimated change in purchase cost: ${money(impact)} for ${qty} unit(s) of each of ${matched.length} matched products.`:'Cost impact unavailable until matched prices are available.';
+}
+function ipmCheckStorage(){
+ let used='unknown';try{used=(new Blob([JSON.stringify(invoices)]).size/1024).toFixed(1)+' KB'}catch(e){}
+ $('ipmBackupStatus').textContent=`${invoices.length} saved invoices; invoice records occupy approximately ${used}, excluding photos. Export a backup before replacing or clearing the browser.`;
+ $('ipmOffline').textContent=navigator.onLine?'Internet reported available. OCR still depends on its external engine.':'Offline: saved invoices and local calculations may work; OCR may not load.';
+}
+function ipmRunFinalTests(){
+ const tests=[['30% markup',Math.abs(sale(60,30,'markup')-78)<1e-9],['0% markup',sale(100,0,'markup')===100],['negative cost rejected',Number.isNaN(sale(-1,30,'markup'))],['negative percentage rejected',Number.isNaN(sale(10,-1,'markup'))],['Saved invoice list valid',Array.isArray(invoices)],['OCR parser available',typeof parseOCR==='function'],['Comparison engine available',typeof comparisonRows==='function'],['Photo storage available',typeof photoDB==='function'],['Backup exporter available',typeof exportData==='function'],['Markup input locked',String($('calcMethod')?.value)==='markup']];
+ const fails=tests.filter(x=>!x[1]).map(x=>x[0]);$('ipmFinalTests').textContent=`${tests.length-fails.length}/${tests.length} basic code checks passed.${fails.length?' Failed: '+fails.join(', '):''} This does not test real OCR accuracy, Safari camera permissions, or backup restoration.`;
+}
+(function ipmFinalInit(){
+ const setup=()=>{ipmCheckStorage();const body=$('compare');if(body){const observer=new MutationObserver(()=>{if(!window.ipmRefreshPending){window.ipmRefreshPending=true;requestAnimationFrame(()=>{window.ipmRefreshPending=false;ipmDashboardRefresh()})}});for(const id of ['directRows','compareRows'])if($(id))observer.observe($(id),{childList:true,subtree:false})}window.addEventListener('online',ipmCheckStorage);window.addEventListener('offline',ipmCheckStorage)};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup,{once:true});else setup();
+})();
+</script><script>window.businessTab=tab;window.businessPhoto=fetchPhoto;window.businessStorePhoto=storePhoto;</script></body></html>
